@@ -121,7 +121,7 @@ class AssetController extends Controller
         }
 
         $frontendUrl = rtrim(
-            config('services.asset_tracking.frontend_url', env('ASSET_TRACKING_FRONTEND_URL', 'https://support.madinameritime.com')),
+            config('services.asset_tracking.frontend_url', env('ASSET_TRACKING_FRONTEND_URL', 'https://support.madinamaritime.com')),
             '/'
         );
 
@@ -131,7 +131,7 @@ class AssetController extends Controller
     public function barcode(Asset $asset)
     {
         $generator = new BarcodeGeneratorSVG();
-        $svg = $generator->getBarcode($this->publicUrl($asset), $generator::TYPE_CODE_128, 2, 80);
+        $svg = $generator->getBarcode($asset->name, $generator::TYPE_CODE_128, 2, 80);
         $svg = preg_replace('/^\s*<\?xml[^?]*\?>\s*/', '', $svg);
 
         return response(trim($svg), 200)

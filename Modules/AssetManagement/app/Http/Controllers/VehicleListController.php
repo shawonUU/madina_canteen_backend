@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Modules\AssetManagement\Models\VehicleList;
 use Modules\AssetManagement\Models\AssetAssignment;
 
+use Illuminate\Support\Facades\DB;
 class VehicleListController extends Controller
 {
     public function index(Request $request)
