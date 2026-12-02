@@ -461,6 +461,98 @@ class MenuSeeder extends Seeder
 
             /*
             |--------------------------------------------------------------------------
+            | Asset Management
+            |--------------------------------------------------------------------------
+            */
+
+            [
+                'name' => 'Asset Management',
+                'slug' => 'asset-management',
+                'icon' => 'Package',
+                'sort_order' => 7,
+                'is_active' => true,
+                'extra_permissions' => [],
+                'menus' => [
+                    [
+                        'name' => 'Configurations',
+                        'slug' => 'configurations',
+                        'route' => null,
+                        'permission' => null,
+                        'icon' => 'Settings',
+                        'sort_order' => 1,
+                        'is_active' => true,
+                        'extra_permissions' => [],
+                        'child_menus' => [
+                            [
+                                'name' => 'Vehicle List',
+                                'slug' => 'vehicle-lists',
+                                'route' => '/asset-management/vehicle-lists',
+                                'permission' => 'vehicle_lists.view',
+                                'icon' => 'MapPin',
+                                'sort_order' => 1,
+                                'is_active' => true,
+                                'extra_permissions' => [],
+                            ],
+                        ],
+                    ],
+                    [
+                        'name' => 'Asset List',
+                        'slug' => 'asset-list',
+                        'route' => null,
+                        'permission' => null,
+                        'icon' => 'Boxes',
+                        'sort_order' => 2,
+                        'is_active' => true,
+                        'extra_permissions' => [],
+                        'child_menus' => [],
+                    ],
+                    [
+                        'name' => 'Asset Operations',
+                        'slug' => 'asset-operations',
+                        'route' => null,
+                        'permission' => null,
+                        'icon' => 'ClipboardList',
+                        'sort_order' => 3,
+                        'is_active' => true,
+                        'extra_permissions' => [],
+                        'child_menus' => [
+                            [
+                                'name' => 'Asset Assignment',
+                                'slug' => 'asset-assignment',
+                                'route' => '/asset-management/asset-assignments',
+                                'permission' => 'asset_assignments.view',
+                                'icon' => 'UserRoundCheck',
+                                'sort_order' => 1,
+                                'is_active' => true,
+                                'extra_permissions' => [],
+                            ],
+                            [
+                                'name' => 'Asset Return',
+                                'slug' => 'asset-return',
+                                'route' => '/asset-management/asset-returns',
+                                'permission' => 'asset_returns.view',
+                                'icon' => 'Undo2',
+                                'sort_order' => 2,
+                                'is_active' => true,
+                                'extra_permissions' => [],
+                            ],
+                            [
+                                'name' => 'QR Code / Barcode',
+                                'slug' => 'qr-code-barcode',
+                                'route' => '/asset-management/qr-code-barcode',
+                                'permission' => 'asset_qr_code_barcode.view',
+                                'icon' => 'ScanBarcode',
+                                'sort_order' => 3,
+                                'is_active' => true,
+                                'extra_permissions' => [],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
             | Admin
             |--------------------------------------------------------------------------
             */
@@ -468,7 +560,7 @@ class MenuSeeder extends Seeder
                 'name' => 'Admin',
                 'slug' => 'admin',
                 'icon' => 'Settings',
-                'sort_order' => 7,
+                'sort_order' => 8,
                 'is_active' => true,
                 'extra_permissions' => [],
 

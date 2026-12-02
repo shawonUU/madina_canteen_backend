@@ -5,5 +5,6 @@
     "Reception": true,
     "Approval": true,
     "Meeting": true,
-    "Support": true
+    "Support": true,
+    "AssetManagement": true
 }
