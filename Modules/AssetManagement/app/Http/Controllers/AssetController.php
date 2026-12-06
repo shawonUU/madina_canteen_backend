@@ -17,7 +17,7 @@ class AssetController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Asset::query();
+        $query = Asset::query()->with('category:id,name,code');
 
         $query->when($request->search, function ($query, $search) {
             $query->where(function ($q) use ($search) {
@@ -30,6 +30,7 @@ class AssetController extends Controller
         });
 
         $query->when($request->status, fn ($q, $status) => $q->where('status', $status));
+        $query->when($request->category_id, fn ($q, $id) => $q->where('category_id', $id));
         $query->when($request->purchase_date, fn ($q, $date) => $q->whereDate('purchase_date', $date));
 
         return response()->json($query->latest()->paginate($request->integer('per_page', 15)));
@@ -39,6 +40,7 @@ class AssetController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255|unique:assets,name',
+            'category_id' => 'nullable|exists:asset_categories,id',
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
             'serial_number' => 'nullable|string|max:255|unique:assets,serial_number',
@@ -72,13 +74,14 @@ class AssetController extends Controller
 
     public function show(Asset $asset)
     {
-        return response()->json(['data' => $asset]);
+        return response()->json(['data' => $asset->load('category:id,name,code')]);
     }
 
     public function update(Request $request, Asset $asset)
     {
         $data = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('assets', 'name')->ignore($asset->id)],
+            'category_id' => 'nullable|exists:asset_categories,id',
             'brand' => 'nullable|string|max:255',
             'model' => 'nullable|string|max:255',
             'serial_number' => ['nullable', 'string', 'max:255', Rule::unique('assets', 'serial_number')->ignore($asset->id)],
@@ -196,10 +199,16 @@ class AssetController extends Controller
             $history->push([
                 'id' => 'assignment-' . $assignment->id,
                 'event_type' => 'assigned',
-                'event_title' => 'Assigned to Vehicle',
+                'event_title' => 'Assigned to ' . ucfirst($assignment->assigned_to_type ?: 'Vehicle'),
                 'event_date' => $assignment->assigned_date,
                 'description' => $assignment->assignment_remarks,
                 'vehicle' => $vehicle,
+                'assigned_to' => [
+                    'type' => $assignment->assigned_to_type ?: 'vehicle',
+                    'id' => $assignment->assigned_to_id,
+                    'name' => $assignment->assigned_to_name ?: ($vehicle['name'] ?? null),
+                ],
+                'field_values' => $assignment->field_values,
                 'details' => [
                     'assignment_code' => $assignment->code,
                     'position' => $assignment->position,
@@ -211,7 +220,7 @@ class AssetController extends Controller
                 $history->push([
                     'id' => 'return-' . $assignment->id,
                     'event_type' => 'returned',
-                    'event_title' => 'Returned from Vehicle',
+                    'event_title' => 'Returned from ' . ucfirst($assignment->assigned_to_type ?: 'Vehicle'),
                     'event_date' => $assignment->returned_date,
                     'description' => $assignment->return_remarks,
                     'vehicle' => $vehicle,
@@ -237,6 +246,10 @@ class AssetController extends Controller
                 'assigned_date' => $assignment->assigned_date,
                 'expected_return_date' => $assignment->expected_return_date,
                 'position' => $assignment->position,
+                'assigned_to_type' => $assignment->assigned_to_type,
+                'assigned_to_id' => $assignment->assigned_to_id,
+                'assigned_to_name' => $assignment->assigned_to_name,
+                'field_values' => $assignment->field_values,
                 'vehicle' => $assignment->vehicle ? [
                     'name' => $assignment->vehicle->name,
                     'registration_number' => $assignment->vehicle->registration_number,

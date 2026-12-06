@@ -1,39 +1,73 @@
-# Asset Management Module Update
+# Asset Management Module
 
-## What changed
-- Removed Asset Type feature and `asset_type_id` dependency.
-- Removed employee assignment. Assets are assigned to vehicles only.
-- Added per-asset public tracking token.
-- Barcode and QR Code now encode `https://support.madinameritime.com/asset-tracking/{token}`.
-- Added public tracking API: `GET /api/asset-tracking/{token}`.
-- Added asset history timeline data for purchase, assignment and return.
-- Added protected frontend scanner route: `/asset-management/qr-code-barcode`.
-- Added public frontend route: `/asset-tracking/:token`.
+## Updated architecture
 
-## Backend setup
-1. Copy this module into `Modules/AssetManagement` (or merge files into the existing module).
-2. Merge the `asset_tracking` entry from `config/services.php.example` into the application's `config/services.php`.
-3. Add to backend `.env`:
-   `ASSET_TRACKING_FRONTEND_URL=https://support.madinameritime.com`
-4. Run:
-   `php artisan migrate`
-   `php artisan optimize:clear`
-5. Ensure the `AssetManagement` module routes are loaded and public API route is not inside auth middleware.
+This module now supports category-based assets and one common assignment workflow.
 
-## Frontend setup
+### Features
+- Asset register with category, purchase, supplier, warranty and status information.
+- Asset Categories configuration.
+- Vehicle List configuration.
+- Assignment Types & Fields configuration.
+- Dynamic asset assignment to:
+  - Employee (employee ID and name are entered in the assignment form)
+  - Vehicle
+  - Another Asset (supports parent-child relationships such as Dump Truck → Tyre)
+  - Department
+  - Location
+- Dynamic fields are configured per assignment type and stored in `asset_assignment_types`.
+- Field values are stored as JSON in `asset_assignments.field_values`.
+- Common return workflow for every assignment target.
+- Assignment history, QR code, barcode and public asset tracking.
+- Asset cannot be assigned again while it has an active assignment.
+
+## Backend installation
+
+1. Copy/merge `AssetManagement` into `Modules/AssetManagement`.
+2. Merge `config/services.php.example` as needed.
+3. Run:
+   ```bash
+   php artisan migrate
+   php artisan optimize:clear
+   ```
+4. Ensure the AssetManagement module API routes are loaded.
+5. Import the module navigation configuration from `NAVIGATION.php` into the application's module/menu seed configuration.
+
+The new migration creates `asset_categories` and `asset_assignment_types`, adds `category_id` to assets, and adds generic assignment target and field-value columns to `asset_assignments`.
+
+For an existing installation, take a database backup before running migrations. Existing vehicle assignments remain supported because the legacy `vehicle_id` column is retained and new vehicle assignments also populate it.
+
+## Frontend installation
+
 1. Merge the `asset-management` directory into the existing frontend module location.
-2. Add to frontend `.env`:
-   `VITE_PUBLIC_ASSET_URL=https://support.madinameritime.com`
-3. Register/export `assetManagementRoutes` in the app router if it is not already registered.
-4. Run `npm run build` and deploy to `support.madinameritime.com`.
+2. Register `assetManagementRoutes` in the app router.
+3. Ensure the global API client path and layout imports match the host application.
+4. Add `VITE_PUBLIC_ASSET_URL` to `.env`:
+   ```env
+   VITE_PUBLIC_ASSET_URL=https://support.madinamaritime.com
+   ```
+5. Install the scanner dependency if not already installed:
+   ```bash
+   npm install @zxing/browser
+   ```
+6. Run the frontend build and deploy.
 
-## Scanner
-The scanner uses the browser's native `BarcodeDetector` API and `getUserMedia`, so it needs HTTPS and browser support. Latest Chrome on Android is recommended. Manual URL entry is available if camera scanning is unsupported.
+## API endpoints
 
-## Existing database
-The included upgrade migration removes `assets.asset_type_id` and `asset_assignments.employee_id` when present. Back up the database before migrating. It does not delete the `asset_types` table/data; the module no longer uses it.
+- `GET|POST /api/asset-management/asset-categories`
+- `PUT|DELETE /api/asset-management/asset-categories/{id}`
+- `GET /api/asset-management/assignment-types`
+- `PUT /api/asset-management/assignment-types/{id}`
+- `GET|POST /api/asset-management/asset-assignments`
+- `GET /api/asset-management/asset-returns`
+- `POST /api/asset-management/asset-returns`
 
-## Sidebar menu integration
-The supplied frontend module archive does not include the application's global `side-nav` component/menu configuration. Add a menu item labelled **QR Code / Barcode** with route:
-`/asset-management/qr-code-barcode`
-and register `assetManagementRoutes` in the app router.
+Existing asset and vehicle-list endpoints are retained.
+
+## Employee integration note
+
+The uploaded source module did not contain the HRM employee API contract or employee model. To avoid guessing an endpoint or database table, the assignment form currently accepts Employee ID and Employee Name directly. The assignment record keeps the employee ID and name, and can later be connected to the actual HRM employee selector once its API contract is supplied.
+
+## Navigation
+
+`NAVIGATION.php` contains the updated complete Asset Management navigation structure and routes for all pages.

@@ -9,9 +9,16 @@ class AssetAssignment extends Model
 {
     protected $guarded = [];
 
+    protected $casts = ['field_values' => 'array'];
+
     public function asset(): BelongsTo
     {
         return $this->belongsTo(Asset::class);
+    }
+
+    public function assignmentType(): BelongsTo
+    {
+        return $this->belongsTo(AssignmentType::class, 'assignment_type_id');
     }
 
     public function vehicle(): BelongsTo

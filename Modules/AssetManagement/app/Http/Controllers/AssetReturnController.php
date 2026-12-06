@@ -18,7 +18,7 @@ class AssetReturnController extends Controller
             ->where('status', 'Assigned');
 
         $query->when($request->asset_id, fn ($q, $id) => $q->where('asset_id', $id));
-        $query->when($request->vehicle_id, fn ($q, $id) => $q->where('vehicle_id', $id));
+        $query->when($request->assigned_to_type, fn ($q, $type) => $q->where('assigned_to_type', $type));
 
         return response()->json($query->latest()->paginate($request->integer('per_page', 15)));
     }
