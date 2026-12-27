@@ -72,49 +72,49 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $mojmeenEmployee = Employee::firstOrCreate(
-            [
-                'email' => 'mojmeen@gmail.com',
-            ],
-            [
-                'code' => getGenerateCode(Employee::class, 'code', 'EMP', 8),
-                'name' => 'Mojmeen Akther',
-            ]
-        );
+        // $mojmeenEmployee = Employee::firstOrCreate(
+        //     [
+        //         'email' => 'mojmeen@gmail.com',
+        //     ],
+        //     [
+        //         'code' => getGenerateCode(Employee::class, 'code', 'EMP', 8),
+        //         'name' => 'Mojmeen Akther',
+        //     ]
+        // );
 
-        User::firstOrCreate(
-            [
-                'email' => 'mojmeen@gmail.com',
-            ],
-            [
-                'code' => getGenerateCode(User::class, 'code', 'USR', 8),
-                'name' => 'Mojmeen Akther',
-                'password' => Hash::make('12345678'),
-                'employee_id' => $mojmeenEmployee->id,
-            ]
-        );
+        // User::firstOrCreate(
+        //     [
+        //         'email' => 'mojmeen@gmail.com',
+        //     ],
+        //     [
+        //         'code' => getGenerateCode(User::class, 'code', 'USR', 8),
+        //         'name' => 'Mojmeen Akther',
+        //         'password' => Hash::make('12345678'),
+        //         'employee_id' => $mojmeenEmployee->id,
+        //     ]
+        // );
 
-        $hrEmployee = Employee::firstOrCreate(
-            [
-                'email' => 'hr@gmail.com',
-            ],
-            [
-                'code' => getGenerateCode(Employee::class, 'code', 'EMP', 8),
-                'name' => 'Jannatul Ferdous',
-            ]
-        );
+        // $hrEmployee = Employee::firstOrCreate(
+        //     [
+        //         'email' => 'hr@gmail.com',
+        //     ],
+        //     [
+        //         'code' => getGenerateCode(Employee::class, 'code', 'EMP', 8),
+        //         'name' => 'Jannatul Ferdous',
+        //     ]
+        // );
 
-        User::firstOrCreate(
-            [
-                'email' => 'hr@gmail.com',
-            ],
-            [
-                'code' => getGenerateCode(User::class, 'code', 'USR', 8),
-                'name' => 'Jannatul Ferdous',
-                'password' => Hash::make('12345678'),
-                'employee_id' => $hrEmployee->id,
-            ]
-        );
+        // User::firstOrCreate(
+        //     [
+        //         'email' => 'hr@gmail.com',
+        //     ],
+        //     [
+        //         'code' => getGenerateCode(User::class, 'code', 'USR', 8),
+        //         'name' => 'Jannatul Ferdous',
+        //         'password' => Hash::make('12345678'),
+        //         'employee_id' => $hrEmployee->id,
+        //     ]
+        // );
 
 
         /*

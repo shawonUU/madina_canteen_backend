@@ -19,4 +19,14 @@ class Asset extends Model
     {
         return $this->belongsTo(AssetCategory::class, 'category_id');
     }
+
+    public function subCategory(): BelongsTo
+    {
+        return $this->belongsTo(AssetSubCategory::class, 'sub_category_id');
+    }
+
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(AssetGroup::class, 'group_id');
+    }
 }

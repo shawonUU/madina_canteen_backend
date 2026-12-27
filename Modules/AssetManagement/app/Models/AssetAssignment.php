@@ -4,6 +4,8 @@ namespace Modules\AssetManagement\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\HRM\Models\Department;
+use Modules\HRM\Models\Employee;
 
 class AssetAssignment extends Model
 {
@@ -16,6 +18,11 @@ class AssetAssignment extends Model
         return $this->belongsTo(Asset::class);
     }
 
+    public function assignedToAsset()
+    {
+        return $this->belongsTo(Asset::class, 'assigned_to_asset_id');
+    }
+
     public function assignmentType(): BelongsTo
     {
         return $this->belongsTo(AssignmentType::class, 'assignment_type_id');
@@ -25,4 +32,19 @@ class AssetAssignment extends Model
     {
         return $this->belongsTo(VehicleList::class, 'vehicle_id');
     }
+
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    // public function project()
+    // {
+    //     return $this->belongsTo(Project::class);
+    // }
 }
