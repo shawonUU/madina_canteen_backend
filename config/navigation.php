@@ -542,6 +542,16 @@ return [
                         'sort_order' => 4,
                         'is_active' => true,
                         'extra_permissions' => [],
+                    ],
+                    [
+                        'name' => 'Component And Position',
+                        'slug' => 'component-and-position',
+                        'route' => '/asset-management/configurations/component-and-position',
+                        'permission' => 'assets.view',
+                        'icon' => 'Boxes',
+                        'sort_order' => 5,
+                        'is_active' => true,
+                        'extra_permissions' => [],
                     ]
                 ],
             ],

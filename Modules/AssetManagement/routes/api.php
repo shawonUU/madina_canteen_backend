@@ -7,6 +7,7 @@ use Modules\AssetManagement\Http\Controllers\AssetController;
 use Modules\AssetManagement\Http\Controllers\AssetGroupController;
 use Modules\AssetManagement\Http\Controllers\AssetReturnController;
 use Modules\AssetManagement\Http\Controllers\AssetSubCategoryController;
+use Modules\AssetManagement\Http\Controllers\ComponentPositionController;
 
 Route::get('asset-tracking/{token}', [AssetController::class, 'publicTracking']);
 
@@ -16,6 +17,7 @@ Route::prefix('asset-management')->group(function () {
     Route::apiResource('asset-groups', AssetGroupController::class)->except(['show']);
 
     Route::apiResource('assets', AssetController::class);
+    Route::apiResource('component-positions', ComponentPositionController::class);
 
     Route::get('assets/{asset}/barcode', [AssetController::class, 'barcode']);
     Route::get('assets/{asset}/qr-code', [AssetController::class, 'qrCode']);

@@ -12,6 +12,11 @@ class EnforceApiAccess
 
     public function handle(Request $request, Closure $next)
     {
+
+        if ($request->is('api/asset-tracking/*')) {
+            return $next($request);
+        }
+
         $this->access->reset();
         $actionName = $request->route()?->getActionName() ?? '';
         [$controller, $method] = array_pad(explode('@', $actionName), 2, '');
