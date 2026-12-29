@@ -369,7 +369,7 @@ class AssetController extends Controller
                 'assignedToAsset:id,code,name,status',
                 'employee:id,name,code',
                 'department:id,name,code',
-                // 'project:id,name',
+                'componentPosition:id,code,name',
             ])
             ->where('asset_id', $asset->id)
             ->orderBy('assigned_date')
@@ -380,6 +380,14 @@ class AssetController extends Controller
 
         foreach ($assignments as $assignment) {
             $assignedTo = $this->resolveAssignmentTarget($assignment);
+
+            $componentPosition = $assignment->componentPosition
+                ? [
+                    'id' => $assignment->componentPosition->id,
+                    'code' => $assignment->componentPosition->code,
+                    'name' => $assignment->componentPosition->name,
+                ]
+                : $assignment->component_position;
 
             // Assignment event
             $history->push([
@@ -392,15 +400,17 @@ class AssetController extends Controller
                 'description' => $assignment->assignment_remarks,
                 'assignment_type' => $assignment->assignment_type,
                 'assigned_to' => $assignedTo,
+                'component_position' => $componentPosition,
                 'details' => [
                     'assignment_code' => $assignment->code,
-                    'position' => $assignment->position,
+                    'component_position' => $componentPosition,
+                    'component_position_id' => $assignment->component_position_id,
                     'expected_return_date' => $assignment->expected_return_date,
                     'status' => $assignment->status,
                 ],
             ]);
 
-            // Return event immediately after its assignment
+            // Return event
             if ($assignment->returned_date) {
                 $history->push([
                     'id' => 'return-' . $assignment->id,
@@ -412,8 +422,10 @@ class AssetController extends Controller
                     'description' => $assignment->return_remarks,
                     'assignment_type' => $assignment->assignment_type,
                     'assigned_to' => $assignedTo,
+                    'component_position' => $componentPosition,
                     'details' => [
                         'assignment_code' => $assignment->code,
+                        'component_position' => $componentPosition,
                         'return_condition' => $assignment->return_condition,
                     ],
                 ]);
@@ -421,13 +433,12 @@ class AssetController extends Controller
         }
 
         $history = $history
-        ->values()
-        ->map(function ($event) {
-            unset($event['assignment_id'], $event['event_order']);
+            ->values()
+            ->map(function ($event) {
+                unset($event['assignment_id'], $event['event_order']);
 
-            return $event;
-        });
-
+                return $event;
+            });
 
         $currentAssignments = $assignments
             ->where('status', 'Assigned')
@@ -435,13 +446,22 @@ class AssetController extends Controller
             ->map(function ($assignment) {
                 $assignedTo = $this->resolveAssignmentTarget($assignment);
 
+                $componentPosition = $assignment->componentPosition
+                    ? [
+                        'id' => $assignment->componentPosition->id,
+                        'code' => $assignment->componentPosition->code,
+                        'name' => $assignment->componentPosition->name,
+                    ]
+                    : $assignment->component_position;
+
                 return [
                     'id' => $assignment->id,
                     'code' => $assignment->code,
                     'assignment_type' => $assignment->assignment_type,
                     'assigned_date' => $assignment->assigned_date,
                     'expected_return_date' => $assignment->expected_return_date,
-                    'position' => $assignment->position,
+                    'component_position' => $componentPosition,
+                    'component_position_id' => $assignment->component_position_id,
                     'assigned_to' => $assignedTo,
                     'assigned_to_type' => $assignedTo['type'] ?? null,
                     'assigned_to_id' => $assignedTo['id'] ?? null,
@@ -473,7 +493,6 @@ class AssetController extends Controller
                     'description' => $asset->description,
                     'image' => $asset->image,
                 ],
-
                 'current_assignments' => $currentAssignments,
                 'history' => $history,
             ],

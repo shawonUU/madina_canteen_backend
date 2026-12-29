@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\AssetManagement\Models\Asset;
 use Modules\AssetManagement\Models\AssetAssignment;
+use Modules\AssetManagement\Models\ComponentPosition;
 
 class AssetAssignmentController extends Controller
 {
@@ -17,6 +18,7 @@ class AssetAssignmentController extends Controller
         $query = AssetAssignment::query()->with([
             'asset:id,code,name,status,category_id,sub_category_id,group_id',
             'assignedToAsset:id,code,name,status',
+            'componentPosition:id,code,name',
         ]);
 
         $query->when($request->filled('asset_id'), fn ($q) =>
@@ -47,11 +49,20 @@ class AssetAssignmentController extends Controller
             $q->where('assigned_to_asset_id', $request->assigned_to_asset_id)
         );
 
+        $query->when($request->filled('component_position_id'), fn ($q) =>
+            $q->where('component_position_id', $request->component_position_id)
+        );
+
         $query->when($request->filled('search'), function ($q) use ($request) {
             $search = $request->search;
 
             $q->where(function ($sub) use ($search) {
                 $sub->where('code', 'like', "%{$search}%")
+                    ->orWhere('component_position', 'like', "%{$search}%")
+                    ->orWhereHas('componentPosition', function ($position) use ($search) {
+                        $position->where('name', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%");
+                    })
                     ->orWhereHas('asset', function ($asset) use ($search) {
                         $asset->where('name', 'like', "%{$search}%")
                             ->orWhere('code', 'like', "%{$search}%");
@@ -90,15 +101,12 @@ class AssetAssignmentController extends Controller
             'assigned_to_asset_id' => 'nullable|exists:assets,id',
             'project_id' => 'nullable|exists:projects,id',
 
-            'position' => [
+            'component_position_id' => [
                 'nullable',
-                Rule::in([
-                    'Front-Left',
-                    'Front-Right',
-                    'Rear-Left',
-                    'Rear-Right',
-                ]),
+                'exists:component_positions,id',
             ],
+
+            'component_position' => 'nullable|string|max:255',
 
             'assigned_date' => 'required|date',
             'expected_return_date' => 'nullable|date|after_or_equal:assigned_date',
@@ -155,6 +163,21 @@ class AssetAssignmentController extends Controller
                 }
             }
 
+            $componentPositionId = null;
+            $componentPositionName = null;
+
+            if ($data['assignment_type'] === 'Asset To Asset Assignment') {
+                if (!empty($data['component_position_id'])) {
+                    $componentPosition = ComponentPosition::query()
+                        ->findOrFail($data['component_position_id']);
+
+                    $componentPositionId = $componentPosition->id;
+                    $componentPositionName = $componentPosition->name;
+                } else {
+                    $componentPositionName = $data['component_position'] ?? null;
+                }
+            }
+
             $assignment = new AssetAssignment();
 
             $assignment->forceFill([
@@ -169,12 +192,12 @@ class AssetAssignmentController extends Controller
 
                 'employee_id' =>
                     $data['assignment_type'] === 'Employee Assignment'
-                        ? $data['employee_id']
+                        ? ($data['employee_id'] ?? null)
                         : null,
 
                 'department_id' =>
                     $data['assignment_type'] === 'Department Assignment'
-                        ? $data['department_id']
+                        ? ($data['department_id'] ?? null)
                         : null,
 
                 'assigned_to_asset_id' =>
@@ -184,13 +207,11 @@ class AssetAssignmentController extends Controller
 
                 'project_id' =>
                     $data['assignment_type'] === 'Project Assignment'
-                        ? $data['project_id']
+                        ? ($data['project_id'] ?? null)
                         : null,
 
-                'position' =>
-                    $data['assignment_type'] === 'Asset To Asset Assignment'
-                        ? ($data['position'] ?? null)
-                        : null,
+                'component_position_id' => $componentPositionId,
+                'component_position' => $componentPositionName,
 
                 'assigned_date' => $data['assigned_date'],
                 'expected_return_date' => $data['expected_return_date'] ?? null,
@@ -207,6 +228,7 @@ class AssetAssignmentController extends Controller
             return $assignment->fresh([
                 'asset',
                 'assignedToAsset',
+                'componentPosition',
             ]);
         });
 
@@ -222,6 +244,7 @@ class AssetAssignmentController extends Controller
             'data' => $assetAssignment->load([
                 'asset',
                 'assignedToAsset',
+                'componentPosition',
             ]),
         ]);
     }
@@ -247,11 +270,14 @@ class AssetAssignmentController extends Controller
 
         if (
             $data['assignment_type'] !== 'Asset To Asset Assignment' &&
-            !blank($data['position'] ?? null)
+            (
+                !blank($data['component_position_id'] ?? null) ||
+                !blank($data['component_position'] ?? null)
+            )
         ) {
             throw ValidationException::withMessages([
-                'position' => [
-                    'Position is only applicable for Asset To Asset Assignment.',
+                'component_position_id' => [
+                    'Component position is only applicable for Asset To Asset Assignment.',
                 ],
             ]);
         }

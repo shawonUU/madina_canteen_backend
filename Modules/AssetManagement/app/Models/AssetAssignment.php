@@ -43,6 +43,11 @@ class AssetAssignment extends Model
         return $this->belongsTo(Department::class);
     }
 
+    public function componentPosition()
+    {
+        return $this->belongsTo(ComponentPosition::class, 'component_position_id');
+    }
+
     // public function project()
     // {
     //     return $this->belongsTo(Project::class);

@@ -1,0 +1,1 @@
+ALTER TABLE `asset_assignments` ADD `component_position_id` BIGINT NULL AFTER `updated_at`, ADD `component_position` VARCHAR(255) NULL AFTER `component_position_id`; 

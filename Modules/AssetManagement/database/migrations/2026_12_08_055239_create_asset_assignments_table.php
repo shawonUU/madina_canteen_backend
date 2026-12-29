@@ -42,12 +42,12 @@ return new class extends Migration
                 ->nullable()
                 ->restrictOnDelete();
 
-            $table->enum('position', [
-                'Front-Left',
-                'Front-Right',
-                'Rear-Left',
-                'Rear-Right',
-            ])->nullable();
+            $table->foreignId('component_position_id')
+                ->nullable()
+                ->constrained('component_positions')
+                ->restrictOnDelete();
+
+            $table->string('component_position')->nullable();
 
             $table->date('assigned_date');
             $table->date('expected_return_date')->nullable();
